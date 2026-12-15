@@ -98,7 +98,7 @@ fieldset, .buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7re
 .state { min-height: 44px; display: flex; align-items: center; gap: 0.4em; font-weight: 600; }
 .more { padding: clamp(4rem, 8vw, 7rem) var(--edge); }
 .more h2 { margin-bottom: clamp(1.6rem, 3vw, 2.6rem); font-size: clamp(2rem, 4vw, 3.6rem); }
-.more ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem clamp(0.9rem, 1.6vw, 1.6rem); }
+.more ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(0.9rem, 1.6vw, 1.6rem); }
 .none { display: grid; align-content: center; justify-items: start; gap: 1.5rem; min-height: 100svh; }
 @media (max-width: 860px) {
   .one { grid-template-columns: 1fr; padding: 0; gap: 0; }
@@ -106,6 +106,6 @@ fieldset, .buy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7re
   .side { padding: 1.8rem var(--edge) 2.5rem; }
   .spin { right: 4vw; top: -15vw; width: 30vw; }
   h1 { padding-top: 0; }
-  .more ul { grid-template-columns: 1fr 1fr; }
+  .more ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>

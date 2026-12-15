@@ -223,7 +223,7 @@ h1 span:last-child { margin-left: 6vw; }
 .list { padding: clamp(4rem, 9vw, 8rem) var(--edge); }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.4rem 2rem; margin-bottom: clamp(1.8rem, 4vw, 3.2rem); }
 .head fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.list ul { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: clamp(1.8rem, 3vw, 3rem) clamp(0.9rem, 1.6vw, 1.6rem); }
+.list ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(1.8rem, 3vw, 3rem) clamp(0.9rem, 1.6vw, 1.6rem); }
 
 .card { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; min-height: 100svh; padding: clamp(5rem, 10vw, 8rem) var(--edge); overflow: hidden; color: var(--white); isolation: isolate; }
 .card > .photo { position: absolute; inset: 0; z-index: -2; background: #1f1613; }
@@ -278,7 +278,7 @@ h1 span:last-child { margin-left: 6vw; }
   .say { max-width: 12rem; }
   .arm .flower { width: 92vw; height: 92vw; margin-top: 8svh; }
   .turn .big { top: calc(var(--bar) + 10svh); font-size: 17.5vw; }
-  .list ul { grid-template-columns: 1fr 1fr; }
+  .list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { grid-template-columns: 1fr; }
   .card::before { background: rgb(24 10 10 / 0.68); }
   .delivery { grid-template-columns: 1fr; padding-bottom: 0; }
