@@ -74,18 +74,20 @@ onMounted(() => {
 
     // ---- colours: a big wheel behind the screen, one flower per colour, the whole page is painted with it
     const turns = $('.turn')
+    // A narrow screen loses the flower much earlier, so it travels a shorter way
+    const far = innerWidth > innerHeight ? 62 : 28
     const wheel = gsap.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.wheel', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
     turns.forEach((el, i) => {
       const [arm, flower, word, go] = ['.arm', '.flower', '.big', '.btn'].map((q) => el.querySelector(q))
       if (i) {
         wheel.to('.wheel .stage', { backgroundColor: WORLD[COLORS[i]][0], color: WORLD[COLORS[i]][1], duration: 0.8 }, i - 0.9)
-          .fromTo(arm, { rotation: 62 }, { rotation: 0, duration: 1, immediateRender: true }, i - 1)
+          .fromTo(arm, { rotation: far }, { rotation: 0, duration: 1, immediateRender: true }, i - 1)
           .fromTo(flower, { rotation: 170 }, { rotation: 0, duration: 1 }, i - 1)
           .fromTo(word, { '--wght': 100, '--flar': 0, '--volm': 0 }, { '--wght': 800, '--flar': 100, '--volm': 100, duration: 0.6 }, i - 0.5)
           .fromTo([word, go], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, i - 0.5)
       }
       if (i < turns.length - 1) {
-        wheel.to(arm, { rotation: -62, duration: 1 }, i + 0.25 - 0.25)
+        wheel.to(arm, { rotation: -far, duration: 1 }, i + 0.25 - 0.25)
           .to(flower, { rotation: -170, duration: 1 }, i)
           .to([word, go], { autoAlpha: 0, duration: 0.25 }, i + 0.22)
       }
@@ -271,7 +273,7 @@ h1 span:last-child { margin-left: 6vw; }
   h1 span:last-child { margin-left: 8vw; }
   .sun { width: 52vw; left: -14vw; top: 9svh; }
   .white { width: 30vw; right: -3vw; top: 14svh; }
-  .ranun { width: 34vw; left: -8vw; top: 55svh; }
+  .ranun { width: 34vw; left: -8vw; top: min(55svh, calc(100svh - 19rem)); }
   .anemone { width: 26vw; left: 42vw; top: 9svh; }
   .dahlia { width: 22vw; left: 40vw; bottom: 27svh; }
   .peach { width: 78vw; right: -36vw; bottom: 3svh; }
@@ -286,5 +288,17 @@ h1 span:last-child { margin-left: 6vw; }
   .delivery dl { grid-template-columns: 1fr 1fr; gap: 1.2rem 1.5rem; }
   .grow { height: 60svh; }
   [data-roll] { left: auto; right: 4%; }
+}
+/* A phone on its side: the name to the right of the words, small flowers around them */
+@media (max-height: 560px) and (orientation: landscape) {
+  h1 { justify-items: end; padding: 0 12vw 0 0; font-size: 38svh; }
+  .sun { width: 40svh; left: 2vw; top: 16svh; }
+  .white { width: 26svh; right: 1vw; top: 18svh; }
+  .ranun { width: 24svh; left: 34vw; top: auto; bottom: 2svh; }
+  .anemone { width: 24svh; left: 36vw; top: 18svh; }
+  .dahlia { width: 22svh; left: auto; right: 34vw; bottom: -6svh; }
+  .peach { width: 52svh; right: -8vw; bottom: -14svh; }
+  .arm .flower { width: 64svh; height: 64svh; margin-top: 30svh; }
+  .turn .big { font-size: 9vw; }
 }
 </style>

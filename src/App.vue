@@ -102,7 +102,8 @@ onBeforeUnmount(() => {
   .links { display: none; }
   .links + .langs { margin-left: auto; }
   .bar { gap: 0.5rem; }
-  .brand { font-size: 1.3rem; }
+  .brand { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.3rem; }
+  .foot .lead a { display: inline-flex; align-items: center; min-height: 44px; }
   .bag { padding: 0 1rem; }
   .foot { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
   .row { height: 26vw; }
