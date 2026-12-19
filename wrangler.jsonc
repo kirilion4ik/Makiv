@@ -9,5 +9,7 @@
     "run_worker_first": ["/api/*"]
   },
   // No database_id on purpose: the first deploy creates the database, the Worker fills it.
-  "d1_databases": [{ "binding": "DB", "database_name": "makiv-flowers" }]
+  "d1_databases": [{ "binding": "DB", "database_name": "makiv-flowers" }],
+  // A second copy next to the live one: wrangler deploy --env new. It shares the data.
+  "env": { "new": { "d1_databases": [{ "binding": "DB", "database_name": "makiv-flowers", "database_id": "b215f270-af50-418a-b02a-1dbf1e76805d" }] } }
 }
