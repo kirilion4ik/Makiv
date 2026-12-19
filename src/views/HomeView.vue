@@ -280,10 +280,10 @@ h1 span:last-child { margin-left: 6vw; }
   h1 { font-size: min(29vw, 20svh); align-content: start; padding: calc(var(--bar) + 7svh) 0 0; }
   h1 span:first-child { margin-right: 4vw; }
   h1 span:last-child { margin-left: 8vw; }
-  .sun { width: 52vw; left: -14vw; top: 9svh; }
-  .white { width: 30vw; right: -3vw; top: 14svh; }
+  .sun { width: 48vw; left: -14vw; top: 55svh; }
+  .white { width: 24vw; right: -7vw; top: 29svh; }
   .ranun { width: 34vw; left: -7vw; top: auto; bottom: -3svh; }
-  .anemone { width: 26vw; left: 42vw; top: 9svh; }
+  .anemone { width: 23vw; left: 56vw; top: 6.5svh; }
   .dahlia { width: 26vw; left: 33vw; bottom: 1svh; }
   .peach { width: min(88vw, 44svh); right: -22vw; bottom: -5svh; }
   .say { right: var(--edge); max-width: none; top: calc(var(--bar) + 9svh + 2 * 0.82 * min(29vw, 20svh) + 3svh); bottom: auto; z-index: 2; }
