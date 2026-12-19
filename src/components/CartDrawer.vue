@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { cart, left, lines, locale, money, remove, subtotal, t, tr } from '../app.js'
+import { cart, left, lines, locale, money, remove, shop, soonest, subtotal, t, tr } from '../app.js'
 import Flower from './Flower.vue'
 import Photo from './Photo.vue'
 import Qty from './Qty.vue'
@@ -30,8 +30,8 @@ watch(() => cart.open, (open) => (open ? el.value.showModal() : el.value.close()
           </li>
         </ul>
         <footer>
-          <p class="sum num"><span>{{ t('cart.sum') }}</span><strong>{{ money(subtotal) }}</strong></p>
-          <p>{{ t('cart.note') }}</p>
+          <p class="sum num" aria-live="polite"><span>{{ t('cart.goods') }}</span><strong>{{ money(subtotal) }}</strong></p>
+          <p class="num">{{ t('cart.ship', { price: money(shop.fee), when: soonest || t('delivery.full') }) }}</p>
           <RouterLink class="btn" :to="{ name: 'checkout', params: { locale } }" @click="cart.open = false">{{ t('cart.checkout') }}</RouterLink>
         </footer>
       </template>

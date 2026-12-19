@@ -6,10 +6,19 @@
   "shopError": "The bouquets did not load.",
   "nav": { "main": "Sections", "language": "Language", "bouquets": "Bouquets", "card": "Card", "delivery": "Delivery", "cart": "Cart" },
   "motion": { "off": "Turn animations off", "on": "Turn animations on" },
+  "back": "All work by Kirilion",
+  "demoNote": {
+    "title": "This is a demo.",
+    "text": "Please do not enter a real name, phone number or address. Nobody handles the request.",
+    "fill": "Fill in made-up details",
+    "name": "Test Demo",
+    "address": "1 Demo Street"
+  },
   "demo": "This is a portfolio piece. The shop does not exist: the name, address, phone, bouquets and prices are made up, and nobody fulfils the orders.",
   "seo": {
     "home": "Makiv Tsvit · Flower shop",
     "checkout": "Checkout · Makiv Tsvit",
+    "checkoutText": "Delivery or pickup, the day, a three-hour window and the full total on one page.",
     "order": "Your order · Makiv Tsvit",
     "admin": "Admin · Makiv Tsvit",
     "lost": "Page not found · Makiv Tsvit",
@@ -27,7 +36,7 @@
     "label": "Colour",
     "all": "All"
   },
-  "list": { "loading": "Loading bouquets…", "show": "To the bouquets", "title": "Bouquets", "add": "Add {name} to the cart", "from": "from {price}", "none": "Sold out" },
+  "list": { "nothing": "There are no bouquets of this colour right now.", "all": "Show all bouquets", "loading": "Loading bouquets…", "show": "To the bouquets", "title": "Bouquets", "add": "Add {name} to the cart", "none": "Sold out" },
   "bouquet": {
     "size": "Size",
     "normal": "Regular",
@@ -68,16 +77,21 @@
   },
   "foot": { "address": "7 Makova St, Kyiv", "hours": "Every day 9:00–21:00", "title": "Come in and smell" },
   "cart": {
+    "ship": "Delivery in Kyiv {price}, next: {when}. Pickup is free.",
+    "goods": "Bouquets",
     "title": "Cart",
     "empty": "Empty for now. A good spot for a bouquet.",
     "go": "Choose a bouquet",
     "close": "Close the cart",
     "remove": "Remove {name}",
     "sum": "Total",
-    "note": "Delivery not included",
     "checkout": "Check out"
   },
   "checkout": {
+    "gift": "It is a gift for someone else",
+    "toName": "Recipient’s name",
+    "toPhone": "Recipient’s phone",
+    "toHint": "The courier calls this number.",
     "title": "Where and when?",
     "way": "How you get it",
     "delivery": "Delivery, {price}",
@@ -88,10 +102,8 @@
     "noSlots": "This day is fully booked. Pick another one.",
     "address": "Delivery address",
     "addressHint": "Street, building, flat",
-    "recipient": "Who receives the bouquet",
-    "recipientHint": "If it is a gift. Otherwise leave it empty",
     "name": "Your name",
-    "phone": "Phone",
+    "phone": "Your phone",
     "note": "Card text",
     "noteHint": "Optional",
     "agree": "I agree to the use of this data to fulfil the order",

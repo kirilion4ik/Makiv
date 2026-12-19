@@ -13,9 +13,9 @@ export { gsap, ScrollTrigger }
 const texts = { uk, en }
 export const LOCALES = ['uk', 'en']
 export const locale = ref('uk')
-export function t(key, vars = {}) {
+export function t(key, vars = {}, other = key) {
   const s = key.split('.').reduce((o, k) => o?.[k], texts[locale.value])
-  return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : s ?? key
+  return typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k]) : s ?? other
 }
 export const tr = (row, field) => row?.[`${field}_${locale.value}`] ?? ''
 const tag = computed(() => (locale.value === 'uk' ? 'uk-UA' : 'en-GB'))
@@ -79,17 +79,31 @@ export function add(p, size, qty = 1) {
 }
 export const remove = (item) => cart.items.splice(cart.items.indexOf(item), 1)
 
-// ---------- motion: always on at first, by the owner's choice; the switch in the footer (or a ?motion=off link) turns it off
+// The nearest delivery window: "tomorrow, 12:00–15:00"
+export const soonest = computed(() => {
+  const i = shop.days.findIndex((d) => d.slots.length)
+  if (i < 0) return ''
+  return `${i < 2 ? t(i ? 'delivery.tomorrow' : 'delivery.today') : day(shop.days[i].date)}, ${slotText(shop.days[i].slots[0])}`
+})
+
+// ---------- motion: the system setting decides until the visitor uses the switch. index.html reads both before the first paint.
 
 const KEY = 'makiv_motion'
 const asked = new URLSearchParams(location.search).get('motion')
 if (asked === 'on' || asked === 'off') localStorage.setItem(KEY, asked)
-export const calm = localStorage.getItem(KEY) === 'off'
-document.documentElement.classList.toggle('calm', calm)
+export const calm = document.documentElement.classList.contains('calm')
+export const hushed = calm && !localStorage.getItem(KEY) // off only because of the system
 export function setMotion(on) {
   localStorage.setItem(KEY, on ? 'on' : 'off')
-  location.href = location.pathname
+  const url = new URL(location.href)
+  url.searchParams.delete('motion')
+  history.replaceState(history.state, '', url)
+  location.reload()
 }
+
+// ---------- way back to the portfolio
+
+export const portfolio = () => `https://kirilion${import.meta.env.VITE_COPY ?? ''}.kirilion4ik0608.workers.dev/${locale.value}#makiv`
 
 // Letters open like a bud: thin and plain at first, heavy and flared at the end.
 export const bloom = (el, vars = {}) => gsap.fromTo(el, { '--wght': 150, '--flar': 0, '--volm': 0 }, { '--wght': 800, '--flar': 100, '--volm': 100, duration: 1.8, ease: 'power3.out', ...vars })

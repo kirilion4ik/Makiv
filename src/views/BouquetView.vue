@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch, watchEffect } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { FLOWER, add, bloom, calm, cart, fly, gsap, left, loadShop, locale, money, morph, shop, t, tr } from '../app.js'
+import { FLOWER, add, bloom, calm, cart, fly, gsap, left, loadShop, locale, money, morph, shop, soonest, t, tr } from '../app.js'
+import { head } from '../page.js'
 import Bouquet from '../components/Bouquet.vue'
 import Flower from '../components/Flower.vue'
 import Photo from '../components/Photo.vue'
@@ -28,7 +29,9 @@ watch(() => route.params.slug, () => {
 })
 watch(size, () => (done.value = false))
 watchEffect(() => {
-  if (route.name === 'bouquet') document.title = `${product.value ? tr(product.value, 'name') : t('bouquet.missing')} · ${t('brand')}`
+  if (route.name !== 'bouquet' || shop.state === 'loading') return
+  const p = product.value
+  head({ path: route.path, locale: locale.value, title: `${p ? tr(p, 'name') : t('bouquet.missing')} · ${t('brand')}`, text: p ? tr(p, 'about') : t('seo.description'), site: t('brand'), hidden: !p })
 })
 watch(title, (el) => el && !calm && bloom(el))
 const spin = (el) => !calm && gsap.from(el, { rotation: -200, scale: 0.3, duration: 1.8, ease: 'power3.out' })
@@ -64,6 +67,7 @@ function put(e) {
           <button class="btn num" type="button" @click="put">{{ t('bouquet.add', { price: money(price) }) }}</button>
         </div>
         <p v-else>{{ t('bouquet.max') }}</p>
+        <p class="num" :data-live="t('loading')">{{ t('delivery.price') }}: {{ money(shop.fee) }}. {{ t('delivery.next') }}: {{ soonest || t('delivery.full') }}.</p>
         <p class="state num" aria-live="polite">
           <template v-if="done">{{ t('bouquet.added') }}. <button class="link" type="button" @click="cart.open = true">{{ t('nav.cart') }}</button></template>
           <template v-else-if="free > 0 && free <= 5">{{ t('bouquet.left', { n: free }) }}</template>

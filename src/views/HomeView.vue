@@ -1,11 +1,12 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { Flip } from 'gsap/Flip'
-import { COLORS, FLOWER, ScrollTrigger, bloom, calm, cart, count, day, gsap, loadShop, locale, money, shop, slotText, t } from '../app.js'
+import { COLORS, FLOWER, ScrollTrigger, bloom, calm, cart, count, gsap, loadShop, locale, money, shop, soonest, t } from '../app.js'
 import Bouquet from '../components/Bouquet.vue'
 import Flower from '../components/Flower.vue'
 import Photo from '../components/Photo.vue'
+import Wake from '../components/Wake.vue'
 
 gsap.registerPlugin(Flip)
 
@@ -15,15 +16,12 @@ const BED = [['sun', 0.5], ['white', 0.3], ['ranun', 0.7], ['anemone', 0.9], ['d
 const WORLD = { coral: ['#f27a48', '#360a17'], pink: ['#8c1d3f', '#ffffff'], white: ['#1f5d46', '#ffffff'], red: ['#f3b6c4', '#360a17'], mix: ['#f6c83f', '#360a17'] }
 
 const root = ref(null)
-const color = ref('')
+const route = useRoute()
+const router = useRouter()
+const color = ref(COLORS.includes(route.query.color) ? route.query.color : '')
+watch(color, (c) => { if (route.name === 'home') router.replace({ query: { color: c || undefined }, hash: route.hash }) })
 const shown = computed(() => shop.products.filter((p) => !color.value || p.color === color.value))
 const amount = (c) => shop.products.filter((p) => p.color === c).length
-const next = computed(() => shop.days.find((d) => d.slots.length))
-const when = computed(() => {
-  if (!next.value) return ''
-  const i = shop.days.indexOf(next.value)
-  return `${i < 2 ? t(i ? 'delivery.tomorrow' : 'delivery.today') : day(next.value.date)}, ${slotText(next.value.slots[0])}`
-})
 
 async function filter(c) {
   if (c === color.value) return
@@ -54,7 +52,7 @@ onMounted(() => {
     gsap.from('.bed .flower', { scale: 0, rotation: (i) => (i % 2 ? 160 : -160), duration: 1.9, ease: 'power3.out', stagger: 0.09 })
     gsap.to('.bed .sway', { rotation: (i) => (i % 2 ? -9 : 9), duration: (i) => 5 + i, ease: 'sine.inOut', yoyo: true, repeat: -1 })
     bloom('.hero h1', { duration: 2.4 })
-    gsap.from('.hero .say', { autoAlpha: 0, y: 30, duration: 1.2, delay: 0.7, ease: 'power3.out' })
+    gsap.from('.hero .say', { y: 30, duration: 1, ease: 'power3.out' })
     const walk = gsap.timeline({ defaults: { ease: 'power1.in' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true } })
     beds.forEach((el, i) => {
       const near = BED[i][1]
@@ -127,6 +125,7 @@ onBeforeUnmount(() => {
         <div class="say">
           <p class="lead">{{ t('hero.text') }}</p>
           <RouterLink class="btn" :to="{ name: 'home', params: { locale }, hash: '#color' }">{{ t('hero.button') }}</RouterLink>
+          <Wake />
         </div>
       </div>
     </section>
@@ -154,7 +153,12 @@ onBeforeUnmount(() => {
       </div>
       <p v-if="shop.state === 'loading'" class="lead" role="status">{{ t('list.loading') }}</p>
       <p v-else-if="shop.state === 'error'">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
+      <template v-else>
+      <p class="ship num" :data-live="t('loading')">{{ t('delivery.price') }}: <b>{{ money(shop.fee) }}</b>. {{ t('delivery.next') }}: <b>{{ soonest || t('delivery.full') }}</b>.</p>
+      <p class="hidden" role="status">{{ count(shown.length) }}</p>
+      <div v-if="!shown.length" class="nothing"><p class="lead">{{ t('list.nothing') }}</p><button class="btn" type="button" @click="filter('')">{{ t('list.all') }}</button></div>
       <ul v-else><Bouquet v-for="p in shown" :key="p.id" :product="p" :wide="WIDE.includes(p.slug)" /></ul>
+      </template>
     </section>
 
     <section id="card" class="card">
@@ -176,8 +180,8 @@ onBeforeUnmount(() => {
       <div>
         <h2 data-bloom>{{ t('delivery.title') }}</h2>
         <p class="lead">{{ t('delivery.text') }}</p>
-        <dl v-if="shop.state === 'ready'" class="num">
-          <div class="first"><dt>{{ t('delivery.next') }}</dt><dd>{{ when || t('delivery.full') }}</dd></div>
+        <dl v-if="shop.state === 'ready'" class="num" :data-live="t('loading')">
+          <div class="first"><dt>{{ t('delivery.next') }}</dt><dd>{{ soonest || t('delivery.full') }}</dd></div>
           <div><dt>{{ t('delivery.price') }}</dt><dd>{{ money(shop.fee) }}</dd></div>
           <div><dt>{{ t('delivery.pickup') }}</dt><dd>{{ t('delivery.free') }}</dd></div>
           <div><dt>{{ t('delivery.pay') }}</dt><dd>{{ t('delivery.payValue') }}</dd></div>
@@ -227,6 +231,9 @@ h1 span:last-child { margin-left: 6vw; }
 .head fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .list ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: clamp(1.8rem, 3vw, 3rem) clamp(0.9rem, 1.6vw, 1.6rem); }
 
+.ship { margin: -0.6rem 0 1.8rem; }
+.nothing { display: grid; justify-items: start; gap: 1rem; min-height: 30svh; align-content: start; }
+
 .card { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; min-height: 100svh; padding: clamp(5rem, 10vw, 8rem) var(--edge); overflow: hidden; color: var(--white); isolation: isolate; }
 .card > .photo { position: absolute; inset: 0; z-index: -2; background: #1f1613; }
 .card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(24 10 10 / 0.86) 20%, rgb(24 10 10 / 0.5) 60%, rgb(24 10 10 / 0.15)); }
@@ -268,16 +275,18 @@ h1 span:last-child { margin-left: 6vw; }
 .calm .turn .btn { position: static; padding: 0.6rem 1.2rem; }
 
 @media (max-width: 860px) {
-  h1 { font-size: 29vw; padding-bottom: 30svh; }
+  .hero { height: 200svh; }
+  .wheel { height: 360svh; }
+  h1 { font-size: min(29vw, 20svh); align-content: start; padding: calc(var(--bar) + 7svh) 0 0; }
   h1 span:first-child { margin-right: 4vw; }
   h1 span:last-child { margin-left: 8vw; }
   .sun { width: 52vw; left: -14vw; top: 9svh; }
   .white { width: 30vw; right: -3vw; top: 14svh; }
-  .ranun { width: 30vw; left: -7vw; top: 52svh; }
+  .ranun { width: 34vw; left: -7vw; top: auto; bottom: -3svh; }
   .anemone { width: 26vw; left: 42vw; top: 9svh; }
-  .dahlia { width: 24vw; left: 36vw; bottom: 26svh; }
-  .peach { width: 62vw; right: -24vw; bottom: 19svh; }
-  .say { right: var(--edge); max-width: none; }
+  .dahlia { width: 26vw; left: 33vw; bottom: 1svh; }
+  .peach { width: min(88vw, 44svh); right: -22vw; bottom: -5svh; }
+  .say { right: var(--edge); max-width: none; top: calc(var(--bar) + 9svh + 2 * 0.82 * min(29vw, 20svh) + 3svh); bottom: auto; z-index: 2; }
   .say .btn { width: 100%; padding-inline: 1rem; font-size: 1.15rem; }
   .arm .flower { width: 92vw; height: 92vw; margin-top: 8svh; }
   .turn .big { top: calc(var(--bar) + 10svh); font-size: 17.5vw; }

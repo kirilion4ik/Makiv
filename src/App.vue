@@ -1,16 +1,16 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
-import { LOCALES, ScrollTrigger, calm, cart, gsap, inCart, locale, setMotion, t } from './app.js'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { LOCALES, ScrollTrigger, calm, cart, gsap, inCart, locale, portfolio, setMotion, t } from './app.js'
 import CartDrawer from './components/CartDrawer.vue'
 import Flower from './components/Flower.vue'
 
 const route = useRoute()
-const router = useRouter()
 const foot = ref(null)
 const admin = computed(() => route.name === 'admin')
 const home = computed(() => ({ name: 'home', params: { locale: locale.value } }))
-const switchTo = (l) => router.replace({ name: route.name || 'home', params: { ...route.params, locale: l }, query: route.query })
+// The same page in the other language, with its choices and its place
+const there = (l) => ({ name: route.name || 'home', params: { ...route.params, locale: l }, query: route.query, hash: route.hash })
 
 // The header lies on the colour at the top, leaves while reading down and comes back on the way up.
 const top = ref(true)
@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
       <RouterLink v-for="h in ['bouquets', 'card', 'delivery']" :key="h" :to="{ ...home, hash: `#${h}` }">{{ t(`nav.${h}`) }}</RouterLink>
     </nav>
     <div class="langs" role="group" :aria-label="t('nav.language')">
-      <button v-for="l in LOCALES" :key="l" type="button" :lang="l" :aria-pressed="l === locale" @click="switchTo(l)">{{ l === 'uk' ? 'Укр' : 'Eng' }}</button>
+      <RouterLink v-for="l in LOCALES" :key="l" :to="there(l)" replace :lang="l" :hreflang="l">{{ l === 'uk' ? 'Укр' : 'Eng' }}</RouterLink>
     </div>
     <button v-if="!admin" class="bag" type="button" @click="cart.open = true">{{ t('nav.cart') }}<span v-if="inCart" class="num">{{ inCart }}</span></button>
   </header>
@@ -68,6 +68,7 @@ onBeforeUnmount(() => {
     </template>
     <div class="small">
       <p>{{ t('demo') }}</p>
+      <a class="link" :href="portfolio()">{{ t('back') }}</a>
       <button class="link" type="button" @click="setMotion(calm)">{{ t(calm ? 'motion.on' : 'motion.off') }}</button>
     </div>
     <div v-if="!admin" class="row" aria-hidden="true"><Flower v-for="f in ['dahlia', 'white', 'anemone', 'sun', 'ranun', 'peach']" :key="f" :name="f" sizes="22vw" lazy /></div>
@@ -86,8 +87,8 @@ onBeforeUnmount(() => {
 .links a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .langs { display: flex; margin-left: auto; }
 .links + .langs { margin-left: 0; }
-.langs button { min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 0.95rem; font-weight: 600; }
-.langs button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.langs a { display: inline-grid; place-items: center; color: inherit; text-decoration: none; min-width: 44px; min-height: 44px; border: 0; background: none; font-size: 0.95rem; font-weight: 600; }
+.langs a[aria-current] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
 .bag { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 46px; padding: 0 1.2rem; border: 0; border-radius: 23px; background: var(--ink); color: var(--white); font-weight: 600; transition: background-color 0.3s, border-radius 0.5s var(--ease); }
 .bag:hover { background: var(--poppy); border-radius: 10px; }
 .bag span { min-width: 1.7em; padding: 0 0.4em; border-radius: 1em; background: var(--white); color: var(--ink); line-height: 1.7; text-align: center; }
@@ -108,5 +109,5 @@ onBeforeUnmount(() => {
   .row { height: 26vw; }
   .row .flower { width: 34vw; height: 34vw; margin: 0 -3vw -8vw; }
 }
-@media (max-width: 359px) { .brand { font-size: 1.05rem; } .langs button { min-width: 36px; } .bag { padding: 0 0.7rem; } }
+@media (max-width: 359px) { .brand { font-size: 1.05rem; } .langs a { min-width: 36px; } .bag { padding: 0 0.7rem; } }
 </style>

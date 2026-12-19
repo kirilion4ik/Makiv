@@ -1,13 +1,16 @@
 <script setup>
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { api, cart, day, errorText, lines, loadShop, locale, money, shop, slotText, subtotal, t, tr } from '../app.js'
+import DemoNote from '../components/DemoNote.vue'
 import Flower from '../components/Flower.vue'
 import Photo from '../components/Photo.vue'
 
+const route = useRoute()
 const router = useRouter()
+const q = route.query
 const el = ref(null)
-const form = reactive({ way: 'delivery', date: '', slot: null, address: '', recipient: '', name: '', phone: '', agree: false })
+const form = reactive({ way: q.way === 'pickup' ? 'pickup' : 'delivery', date: String(q.date || ''), slot: Number(q.slot) || null, address: '', gift: false, toName: '', toPhone: '', name: '', phone: '', agree: false })
 const fields = ref({})
 const error = ref('')
 const busy = ref(false)
@@ -15,8 +18,14 @@ const free = computed(() => shop.days.find((d) => d.date === form.date)?.slots |
 const fee = computed(() => (form.way === 'delivery' ? shop.fee : 0))
 
 // Someone else can take the window while the form is open.
-watch(() => shop.days, (days) => { form.date ||= days.find((d) => d.slots.length)?.date || '' }, { immediate: true })
-watch(free, (s) => { if (!s.includes(form.slot)) form.slot = null })
+watch(() => shop.days, (days) => { if (days.length && !free.value.length) form.date = days.find((d) => d.slots.length)?.date || '' }, { immediate: true })
+watch(free, (s) => { if (!s.includes(form.slot)) form.slot = null }, { immediate: true })
+// The choice lives in the address: reload, "back" and the language switch keep it. Personal details never go there.
+watch(() => [form.way, form.date, form.slot], ([way, date, slot]) => {
+  if (route.name === 'checkout' && date) router.replace({ query: { way, date, slot: slot || undefined }, hash: route.hash })
+}, { immediate: true })
+const when = computed(() => (form.date ? `${day(form.date, { weekday: 'short', day: 'numeric', month: 'long' })}${form.slot ? `, ${slotText(form.slot)}` : ''}` : ''))
+const fill = () => Object.assign(form, { address: t('demoNote.address'), name: t('demoNote.name'), phone: '+380 00 000 00 00', agree: true })
 
 async function send() {
   if (busy.value) return
@@ -24,11 +33,11 @@ async function send() {
   error.value = ''
   fields.value = {}
   try {
-    const { token } = await api('/orders', { method: 'POST', body: { ...form, note: cart.note, items: lines.value.map((l) => ({ ...l.item })) } })
+    const { token } = await api('/orders', { method: 'POST', body: { ...form, recipient: form.gift ? [form.toName, form.toPhone].map((s) => s.trim()).filter(Boolean).join(', ') : '', note: cart.note, items: lines.value.map((l) => ({ ...l.item })) } })
     cart.items = []
     cart.note = ''
-    loadShop()
     await router.push({ name: 'order', params: { locale: locale.value, token } })
+    loadShop() // only after the page has changed: the new days would rewrite the address and cancel the move
   } catch (e) {
     error.value = errorText(e)
     fields.value = e.fields || (e.message === 'slot_gone' ? { slot: 'slot' } : {})
@@ -44,8 +53,9 @@ async function send() {
 <template>
   <section class="page">
     <h1>{{ t('checkout.title') }}</h1>
-    <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
-    <p v-else-if="shop.state === 'error'">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
+    <div class="live" :data-live="t('loading')">
+    <p v-if="shop.state === 'loading'" role="status">{{ t('loading') }}</p>
+    <p v-else-if="shop.state === 'error'" role="alert">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
     <div v-else-if="!lines.length && !busy" class="empty">
       <Flower name="sun" sizes="300px" />
       <p class="lead">{{ t('cart.empty') }}</p>
@@ -70,13 +80,18 @@ async function send() {
           <p v-if="fields.slot" class="error">{{ t('fields.slot') }}</p>
         </fieldset>
 
+        <DemoNote @fill="fill" />
         <div class="grid">
           <template v-if="form.way === 'delivery'">
-            <label class="field wide"><span>{{ t('checkout.address') }}</span><input v-model="form.address" class="input" autocomplete="street-address" maxlength="200" :placeholder="t('checkout.addressHint')" :aria-invalid="!!fields.address" /><span v-if="fields.address" class="error">{{ t('fields.address') }}</span></label>
-            <label class="field wide"><span>{{ t('checkout.recipient') }}</span><input v-model="form.recipient" class="input" maxlength="80" /><small>{{ t('checkout.recipientHint') }}</small></label>
+            <label class="field wide"><span>{{ t('checkout.address') }}</span><input v-model="form.address" class="input" autocomplete="off" maxlength="200" :placeholder="t('checkout.addressHint')" :aria-invalid="!!fields.address" /><span v-if="fields.address" class="error">{{ t('fields.address') }}</span></label>
+            <label class="check wide"><input v-model="form.gift" type="checkbox" /><span>{{ t('checkout.gift') }}</span></label>
+            <template v-if="form.gift">
+              <label class="field"><span>{{ t('checkout.toName') }}</span><input v-model="form.toName" class="input" autocomplete="off" maxlength="40" /></label>
+              <label class="field"><span>{{ t('checkout.toPhone') }}</span><input v-model="form.toPhone" class="input num" type="tel" autocomplete="off" maxlength="32" placeholder="+380 00 000 00 00" /><small>{{ t('checkout.toHint') }}</small></label>
+            </template>
           </template>
-          <label class="field"><span>{{ t('checkout.name') }}</span><input v-model="form.name" class="input" autocomplete="name" maxlength="80" :aria-invalid="!!fields.name" /><span v-if="fields.name" class="error">{{ t('fields.name') }}</span></label>
-          <label class="field"><span>{{ t('checkout.phone') }}</span><input v-model="form.phone" class="input num" type="tel" autocomplete="tel" maxlength="32" placeholder="+380" :aria-invalid="!!fields.phone" /><span v-if="fields.phone" class="error">{{ t('fields.phone') }}</span></label>
+          <label class="field"><span>{{ t('checkout.name') }}</span><input v-model="form.name" class="input" autocomplete="off" :placeholder="t('demoNote.name')" maxlength="80" :aria-invalid="!!fields.name" /><span v-if="fields.name" class="error">{{ t('fields.name') }}</span></label>
+          <label class="field"><span>{{ t('checkout.phone') }}</span><input v-model="form.phone" class="input num" type="tel" autocomplete="off" maxlength="32" placeholder="+380 00 000 00 00" :aria-invalid="!!fields.phone" /><span v-if="fields.phone" class="error">{{ t('fields.phone') }}</span></label>
           <label class="field wide"><span>{{ t('checkout.note') }}</span><textarea v-model="cart.note" class="input" maxlength="300" /><small>{{ t('checkout.noteHint') }}</small></label>
           <label class="check wide"><input v-model="form.agree" type="checkbox" :aria-invalid="!!fields.agree" /><span>{{ t('checkout.agree') }}<span v-if="fields.agree" class="error"><br />{{ t('fields.agree') }}</span></span></label>
         </div>
@@ -90,7 +105,9 @@ async function send() {
           </li>
         </ul>
         <button class="link" type="button" @click="cart.open = true">{{ t('nav.cart') }}</button>
-        <dl class="num">
+        <dl class="num" aria-live="polite">
+          <div><dt>{{ t('checkout.day') }}</dt><dd>{{ when }}</dd></div>
+          <div><dt>{{ t('cart.goods') }}</dt><dd>{{ money(subtotal) }}</dd></div>
           <div v-if="fee"><dt>{{ t('checkout.fee') }}</dt><dd>{{ money(fee) }}</dd></div>
           <div class="total"><dt>{{ t('cart.sum') }}</dt><dd>{{ money(subtotal + fee) }}</dd></div>
         </dl>
@@ -98,11 +115,15 @@ async function send() {
         <button class="btn num" type="submit" :disabled="busy">{{ busy ? t('checkout.sending') : t('checkout.send', { price: money(subtotal + fee) }) }}</button>
         <p>{{ t('checkout.pay') }}</p>
       </aside>
+      <p class="stick num" aria-hidden="true"><span>{{ t(form.way === 'pickup' ? 'checkout.pickup' : 'checkout.fee') }}, {{ when }}<template v-if="!form.slot"><br />{{ t('fields.slot') }}</template></span><b>{{ money(subtotal + fee) }}</b></p>
     </form>
+    </div>
   </section>
 </template>
 
 <style scoped>
+.live { min-height: 70svh; }
+.stick { display: none; }
 .page { background: var(--rose); min-height: 100svh; }
 h1 { margin-bottom: clamp(1.8rem, 4vw, 3.5rem); }
 form { display: grid; grid-template-columns: 1fr minmax(320px, 420px); gap: 2rem clamp(2rem, 6vw, 6rem); align-items: start; }
@@ -131,7 +152,10 @@ dl div { display: flex; justify-content: space-between; align-items: baseline; }
 @media (max-width: 960px) {
   form { grid-template-columns: minmax(0, 1fr); }
   aside { position: static; }
+  .stick { position: sticky; bottom: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 calc(var(--edge) * -1); padding: 0.7rem var(--edge) calc(0.7rem + env(safe-area-inset-bottom)); background: var(--ink); color: var(--white); line-height: 1.3; }
+  .stick b { font-size: 1.25rem; white-space: nowrap; }
 }
+@media (max-height: 460px) { .stick { position: static; } }
 @media (max-width: 620px) {
   .days { grid-template-columns: repeat(4, 1fr); }
   .grid { grid-template-columns: 1fr; }
