@@ -126,19 +126,19 @@ onBeforeUnmount(() => {
         <span v-for="[f] in BED" :key="f" class="bed" :class="f"><span class="near"><span class="sway"><Flower :name="f" sizes="45vw" /></span></span></span>
         <div class="say">
           <p class="lead">{{ t('hero.text') }}</p>
-          <RouterLink class="btn" :to="{ name: 'home', params: { locale }, hash: '#bouquets' }">{{ t('hero.button') }}</RouterLink>
+          <RouterLink class="btn" :to="{ name: 'home', params: { locale }, hash: '#color' }">{{ t('hero.button') }}</RouterLink>
         </div>
       </div>
     </section>
 
-    <section class="wheel" aria-labelledby="colors">
+    <section id="color" class="wheel" aria-labelledby="colors">
       <div class="stage">
         <h2 id="colors" class="title">{{ t('colors.title') }}</h2>
         <ul>
           <li v-for="c in COLORS" :key="c" class="turn" :style="{ '--bg': WORLD[c][0], '--fg': WORLD[c][1] }">
             <span class="arm"><Flower :name="FLOWER[c]" sizes="(max-width: 760px) 90vw, 50vw" /></span>
             <strong class="big">{{ t(`colors.${c}`) }}</strong>
-            <button class="btn" type="button" @click="open(c)">{{ t('colors.show', { count: count(amount(c)) }) }}</button>
+            <button class="btn" type="button" :disabled="shop.state === 'loading'" @click="open(c)">{{ shop.state === 'ready' ? t('colors.show', { count: count(amount(c)) }) : t(shop.state === 'loading' ? 'list.loading' : 'list.show') }}</button>
           </li>
         </ul>
       </div>
@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
           <label v-for="c in ['', ...COLORS]" :key="c" class="pick"><input type="radio" name="color" :checked="c === color" @change="filter(c)" /><span>{{ t(`colors.${c || 'all'}`) }}</span></label>
         </fieldset>
       </div>
-      <p v-if="shop.state === 'loading'">{{ t('loading') }}</p>
+      <p v-if="shop.state === 'loading'" class="lead" role="status">{{ t('list.loading') }}</p>
       <p v-else-if="shop.state === 'error'">{{ t('shopError') }} <button class="link" type="button" @click="loadShop">{{ t('retry') }}</button></p>
       <ul v-else><Bouquet v-for="p in shown" :key="p.id" :product="p" :wide="WIDE.includes(p.slug)" /></ul>
     </section>
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 
 .hero { height: 250svh; }
 .hero .stage { background: var(--sky); }
-h1 { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding-bottom: 6svh; font-size: min(25vw, 45svh); line-height: 0.82; letter-spacing: -0.045em; text-align: center; }
+h1 { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding-bottom: 15svh; font-size: min(22vw, 38svh); line-height: 0.82; letter-spacing: -0.045em; text-align: center; }
 h1 span:first-child { margin-right: 12vw; }
 h1 span:last-child { margin-left: 6vw; }
 .bed { position: absolute; aspect-ratio: 1; }
@@ -201,11 +201,12 @@ h1 span:last-child { margin-left: 6vw; }
 .bed .flower { width: 100%; height: 100%; object-fit: contain; }
 .sun { width: 25vw; left: -3vw; top: 5svh; }
 .white { width: 16vw; right: 8vw; top: 11svh; }
-.ranun { width: 14vw; left: 12vw; top: 52svh; }
+.ranun { width: 13vw; left: 8vw; top: 37svh; }
 .anemone { width: 14vw; left: 78vw; top: 43svh; }
-.dahlia { width: 13vw; left: 43vw; bottom: 1svh; }
+.dahlia { width: 12vw; left: 53vw; bottom: 1svh; }
 .peach { width: 38vw; right: -11vw; bottom: -20svh; }
-.say { position: absolute; left: var(--edge); bottom: clamp(1.4rem, 5svh, 3rem); display: grid; justify-items: start; gap: 1rem; max-width: 22rem; }
+.say { position: absolute; left: var(--edge); bottom: clamp(1.4rem, 5svh, 3rem); display: grid; justify-items: start; gap: 1rem; max-width: 26rem; }
+.say .btn { min-height: 64px; padding-inline: 2.2rem; font-size: 1.25rem; }
 .say .lead { font-weight: 550; line-height: 1.3; }
 
 /* slides over the flowers while they fly apart */
@@ -219,6 +220,7 @@ h1 span:last-child { margin-left: 6vw; }
 .turn .big { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--bar) + 7svh); font-size: min(17vw, 34svh); line-height: 0.9; text-align: center; }
 .turn .btn { position: absolute; z-index: 2; left: var(--edge); bottom: clamp(1.4rem, 5svh, 3rem); background: var(--white); color: var(--ink); }
 .turn .btn:hover { background: var(--ink); color: var(--white); }
+.turn .btn:disabled { background: var(--white); color: var(--ink); }
 
 .list { padding: clamp(4rem, 9vw, 8rem) var(--edge); }
 .head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.4rem 2rem; margin-bottom: clamp(1.8rem, 4vw, 3.2rem); }
@@ -266,16 +268,17 @@ h1 span:last-child { margin-left: 6vw; }
 .calm .turn .btn { position: static; padding: 0.6rem 1.2rem; }
 
 @media (max-width: 860px) {
-  h1 { font-size: 31vw; padding-bottom: 16svh; }
+  h1 { font-size: 29vw; padding-bottom: 30svh; }
   h1 span:first-child { margin-right: 4vw; }
   h1 span:last-child { margin-left: 8vw; }
   .sun { width: 52vw; left: -14vw; top: 9svh; }
   .white { width: 30vw; right: -3vw; top: 14svh; }
-  .ranun { width: 34vw; left: -8vw; top: 55svh; }
+  .ranun { width: 30vw; left: -7vw; top: 52svh; }
   .anemone { width: 26vw; left: 42vw; top: 9svh; }
-  .dahlia { width: 22vw; left: 40vw; bottom: 27svh; }
-  .peach { width: 78vw; right: -36vw; bottom: 3svh; }
-  .say { max-width: 12rem; }
+  .dahlia { width: 24vw; left: 36vw; bottom: 26svh; }
+  .peach { width: 62vw; right: -24vw; bottom: 19svh; }
+  .say { right: var(--edge); max-width: none; }
+  .say .btn { width: 100%; padding-inline: 1rem; font-size: 1.15rem; }
   .arm .flower { width: 92vw; height: 92vw; margin-top: 8svh; }
   .turn .big { top: calc(var(--bar) + 10svh); font-size: 17.5vw; }
   .list ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }

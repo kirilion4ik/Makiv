@@ -15,7 +15,7 @@
     "lost": "Page not found · Makiv Tsvit",
     "description": "A flower shop: bouquets, a card and delivery at the time you choose."
   },
-  "hero": { "one": "Makiv", "two": "Tsvit", "text": "Bouquets that keep opening at your place.", "button": "Choose a bouquet" },
+  "hero": { "one": "Makiv", "two": "Tsvit", "text": "Bouquets that keep opening at your place.", "button": "Choose a bouquet by colour" },
   "colors": {
     "title": "Start with a colour",
     "coral": "Coral",
@@ -27,7 +27,7 @@
     "label": "Colour",
     "all": "All"
   },
-  "list": { "title": "Bouquets", "add": "Add {name} to the cart", "from": "from {price}", "none": "Sold out" },
+  "list": { "loading": "Loading bouquets…", "show": "To the bouquets", "title": "Bouquets", "add": "Add {name} to the cart", "from": "from {price}", "none": "Sold out" },
   "bouquet": {
     "size": "Size",
     "normal": "Regular",
