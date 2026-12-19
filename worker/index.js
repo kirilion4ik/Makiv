@@ -225,10 +225,20 @@ let ready
 const prepare = (db) => (ready ||= db.batch(schema.replace(/--.*$/gm, '').split(/;\s*$/m).map((s) => s.trim()).filter(Boolean).map((s) => db.prepare(s)))
   .catch((e) => { ready = null; throw e }))
 
+// Pages are saved HTML files. `/` picks the language, private addresses get an empty page that the app fills in, an unknown address is a real 404.
+function page(request, env, url) {
+  if (url.pathname === '/') {
+    const lang = request.headers.get('cookie')?.match(/\blang=(uk|en)\b/)?.[1] || (/^(uk|ru)/i.test(request.headers.get('accept-language') || 'uk') ? 'uk' : 'en')
+    return new Response(null, { status: 302, headers: { location: `/${lang}${url.search}`, vary: 'accept-language, cookie' } })
+  }
+  const own = url.pathname.match(/^\/(uk|en)\/(?:admin|order\/[^/]+)\/?$/)
+  return env.ASSETS.fetch(own ? new Request(new URL(`/${own[1]}/shell`, url), request) : request)
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request)
+    if (!url.pathname.startsWith('/api/')) return page(request, env, url)
     try {
       await prepare(env.DB)
       return await route(request, env, request.method, url.pathname.slice(4))

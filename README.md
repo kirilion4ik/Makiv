@@ -22,4 +22,6 @@ npm test
 
 `npm run deploy` builds and publishes; the first one creates the database. Then set the password: `npx wrangler secret put ADMIN_PASSWORD`.
 
-Animations are on for everyone at first, the switch is in the footer (`?motion=off` works too). Photo sources: `docs/photo-sources.md`.
+`npm run pages` saves every page as HTML after a build (the visitor, search and link previews get the right page at once) and writes the sitemap. It needs the `portfolio` folder next to this one, with its packages installed, and Chrome. `public/og-uk.jpg` and `og-en.jpg` are the covers for shared links.
+
+Motion follows the system setting; the visitor can switch it on the first screen or in the footer (`?motion=on` and `?motion=off` work too). Photo sources: `docs/photo-sources.md`.

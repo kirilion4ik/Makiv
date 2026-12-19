@@ -1,6 +1,7 @@
 import { createApp, nextTick } from 'vue'
 import { createRouter, createWebHistory, RouterView } from 'vue-router'
-import { LOCALES, calm, cart, loadShop, locale, morph, t } from './app.js'
+import { calm, cart, loadShop, locale, morph, t } from './app.js'
+import { head, settle, shown, start } from './page.js'
 import App from './App.vue'
 import '@fontsource-variable/commissioner/full.css'
 import './styles.css'
@@ -13,18 +14,19 @@ const children = [
   { path: 'admin', name: 'admin', component: () => import('./views/AdminView.vue'), meta: { hidden: true } },
   { path: ':rest(.*)*', name: 'lost', component: () => import('./views/LostView.vue'), meta: { hidden: true } }
 ]
-const first = () => localStorage.getItem('makiv_locale') || (/^(uk|ru)/.test(navigator.language) ? 'uk' : 'en')
 const samePage = (a, b) => a.name === b.name && a.params.slug === b.params.slug
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: () => `/${LOCALES.includes(first()) ? first() : 'uk'}` },
+    { path: '/', redirect: '/uk' }, // on the site itself the Worker picks the language
     { path: '/:locale(uk|en)', component: RouterView, children },
     { path: '/:rest(.*)*', redirect: (to) => `/uk/${to.params.rest.join('/')}` }
   ],
-  scrollBehavior(to, from, saved) {
+  async scrollBehavior(to, from, saved) {
+    await shown
     if (saved) return saved
+    if (to !== from && samePage(to, from) && to.hash === from.hash) return
     if (to.hash) return { el: to.hash, behavior: calm || to.name !== from.name ? 'auto' : 'smooth' }
     return samePage(to, from) ? undefined : { top: 0 }
   }
@@ -47,18 +49,13 @@ router.beforeResolve(async (to, from) => {
     change.finished.finally(() => (morph.value = ''))
   })
 })
-router.onError(() => ready?.())
-router.afterEach(async (to) => {
-  localStorage.setItem('makiv_locale', locale.value)
-  document.documentElement.lang = locale.value
-  if (to.name !== 'bouquet') document.title = t(`seo.${to.name}`)
-  document.querySelector('meta[name=description]').content = t('seo.description')
-  const robots = document.querySelector('meta[name=robots]')
-  if (to.meta.hidden && !robots) document.head.append(Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex' }))
-  else if (!to.meta.hidden) robots?.remove()
+router.onError((e, to) => { ready?.(); window.broken(to.fullPath) })
+router.afterEach(async (to, from) => {
+  document.cookie = `lang=${locale.value};path=/;max-age=31536000;samesite=lax`
+  if (to.name !== 'bouquet') head({ path: to.path, locale: locale.value, title: t(`seo.${to.name}`), text: t(`seo.${to.name}Text`, {}, t('seo.description')), site: t('brand'), hidden: to.meta.hidden })
+  settle(to, from, samePage(to, from))
   await nextTick()
   setTimeout(() => ready?.(), 40) // the router scrolls first
 })
 
-loadShop()
-createApp(App).use(router).mount('#app')
+start(createApp(App), router, loadShop())

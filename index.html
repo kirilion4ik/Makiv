@@ -4,9 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#87b8db" />
-    <meta name="description" content="Квіткова крамниця: букети, листівка й доставка на вибраний час." />
+    <meta data-head name="description" content="Квіткова крамниця: букети, листівка й доставка на вибраний час." />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <title>Маків цвіт · Квіткова крамниця</title>
+    <script>
+      // Before the first paint: motion by the visitor's choice or the system. Also the message for a file that did not arrive.
+      (function () {
+        var root = document.documentElement, saved = (location.search.match(/[?&]motion=(on|off)/) || [])[1]
+        try { saved = saved || localStorage.getItem('makiv_motion') } catch (e) {}
+        if (saved ? saved === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('calm')
+        window.broken = function (path) {
+          if (document.querySelector('.broken')) return
+          var en = root.lang === 'en', box = document.createElement('div'), again = document.createElement('button')
+          box.className = 'broken'
+          box.setAttribute('role', 'alert')
+          box.style.cssText = 'position:fixed;z-index:999;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 18px;border-radius:8px;background:#15171c;color:#fff;font:500 16px/1.4 system-ui,sans-serif'
+          box.append(en ? 'Part of the page did not load. Check the connection.' : 'Частина сторінки не завантажилась. Перевірте зв’язок.', again)
+          again.textContent = en ? 'Try again' : 'Спробувати ще раз'
+          again.style.cssText = 'min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#fff;color:#15171c;font:inherit;cursor:pointer'
+          again.onclick = function () { if (path) history.replaceState(null, '', path); location.reload() }
+          document.body.append(box)
+        }
+        addEventListener('error', function (e) { if (e.target.tagName === 'SCRIPT') window.broken() }, true)
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
